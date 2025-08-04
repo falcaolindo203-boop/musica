@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harmonia Clássica - Músicas sem Anúncios</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --highlight: #3498db;
+            --text: #ecf0f1;
+            --bg: #1a1a1a;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background-color: var(--primary);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+        
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .player-container {
+            background-color: var(--secondary);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .now-playing {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .album-art {
+            width: 120px;
+            height: 120px;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .album-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .track-info {
+            flex: 1;
+        }
+        
+        .track-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .track-artist {
+            font-size: 1.1rem;
+            opacity: 0.7;
+        }
+        
+        .player-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin: 1rem 0;
+            cursor: pointer;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: var(--highlight);
+            border-radius: 3px;
+            transition: width 0.1s linear;
+        }
+        
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .control-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s, color 0.2s;
+        }
+        
+        .control-btn:hover {
+            color: var(--highlight);
+            transform: scale(1.1);
+        }
+        
+        .play-pause {
+            font-size: 2.5rem;
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .volume-slider {
+            width: 100px;
+            -webkit-appearance: none;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+        
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: var(--highlight);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .playlist {
+            background-color: var(--secondary);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .playlist-title {
+            font-size: 1.5rem;
+        }
+        
+        .search-input {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            color: var(--text);
+            width: 200px;
+        }
+        
+        .tracks {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .track {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .track:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .track.playing {
+            background-color: rgba(52, 152, 219, 0.2);
+        }
+        
+        .track-number {
+            width: 30px;
+            opacity: 0.7;
+        }
+        
+        .track-details {
+            flex: 1;
+        }
+        
+        .track-name {
+            font-size: 1rem;
+        }
+        
+        .track-composer {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .track-duration {
+            opacity: 0.7;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .now-playing {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .controls {
+                gap: 1rem;
+            }
+            
+            .control-btn {
+                font-size: 1.2rem;
+            }
+            
+            .play-pause {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Harmonia Clássica</h1>
+        <p class="subtitle">Músicas clássicas sem anúncios</p>
+    </header>
+    
+    <main>
+        <div class="player-container">
+            <div class="now-playing">
+                <div class="album-art">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/74f68cc0-dbb5-4f89-b3e9-bf4c8704deaa.png" alt="Compositor clássico em frente a uma orquestra, regendo com paixão" />
+                </div>
+                <div class="track-info">
+                    <h2 class="track-title">Nenhuma música selecionada</h2>
+                    <p class="track-artist">Selecione uma música da lista</p>
+                </div>
+            </div>
+            
+            <div class="player-controls">
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="time-info">
+                    <span id="current-time">0:00</span>
+                    <span id="total-time">0:00</span>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn" id="prev-btn">⏮</button>
+                    <button class="control-btn play-pause" id="play-btn">▶</button>
+                    <button class="control-btn" id="next-btn">⏭</button>
+                </div>
+                
+                <div class="volume-control">
+                    <button class="control-btn">🔊</button>
+                    <input type="range" min="0" max="1" step="0.01" value="0.7" class="volume-slider" id="volume">
+                </div>
+            </div>
+        </div>
+        
+        <div class="playlist">
+            <div class="playlist-header">
+                <h2 class="playlist-title">Todas as Músicas</h2>
+                <input type="text" class="search-input" placeholder="Buscar música..." id="search-input">
+            </div>
+            
+            <div class="tracks" id="tracks-list">
+                <!-- Tracks will be added here by JavaScript -->
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>© 2023 Harmonia Clássica - Aproveite a música sem interrupções</p>
+    </footer>
+    
+    <script>
+        // Sample classical music data with public domain audio links
+        const musicLibrary = [
+            {
+                title: "Sinfonia No. 5 em Dó Menor",
+                artist: "Ludwig van Beethoven",
+                duration: "7:32",
+                audioSrc: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+                coverArt: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/6aeccf85-216a-4e6b-ad3f-31453c7e5a23.png"
+            },
+            {
+                title: "Concerto para Piano No. 21 em Dó Maior",
+                artist: "Wolfgang Amadeus Mozart",
+                duration: "6:15",
+                audioSrc: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+                coverArt: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/3123d7bf-8b33-4168-9dd4-f0b623db1d80.png"
+            },
+            {
+                title: "As Quatro Estações - Primavera",
+                artist: "Antonio Vivaldi",
+                duration: "3:42",
+                audioSrc: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+                coverArt: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/388a85d4-74a0-4444-99c6-772ebfae56d5.png"
+            },
+            {
+                title: "A Valsa das Flores",
+                artist: "Pyotr Ilyich Tchaikovsky",
+                duration: "5:18",
+                audioSrc: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+                coverArt: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/2b63b412-7f86-482e-a29d-e1f4568cba65.png"
+            },
+            {
+                title: "Toccata e Fuga em Ré Menor",
+                artist: "Johann Sebastian Bach",
+                duration: "8:25",
+                audioSrc: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+                coverArt: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/3d09111b-d1e8-4487-b62b-868d41d414c0.png"
+            },
+            {
+                title: "Cânone em Ré Maior",
+                artist: "Johann Pachelbel",
+                duration: "4:10",
+                audioSrc: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+                coverArt: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7dd7c4a1-d9a6-4c78-9b41-ae6b5c521359.png"
+            },
+            {
+                title: "Sonata ao Luar",
+                artist: "Ludwig van Beethoven",
+                duration: "5:55",
+                audioSrc: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3",
+                coverArt: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/81291eff-d4e9-4aac-84cb-136a93036c5d.png"
+            },
+            {
+                title: "A Valsa do Imperador",
+                artist: "Johann Strauss II",
+                duration: "4:30",
+                audioSrc: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3",
+                coverArt: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/82b7dc21-4768-44ff-8098-95f77c9d60ea.png"
+            }
+        ];
+        
+        // DOM Elements
+        const audioPlayer = new Audio();
+        const playBtn = document.getElementById('play-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const currentTimeElement = document.getElementById('current-time');
+        const totalTimeElement = document.getElementById('total-time');
+        const volumeSlider = document.getElementById('volume');
+        const tracksList = document.getElementById('tracks-list');
+        const searchInput = document.getElementById('search-input');
+        const trackTitle = document.querySelector('.track-title');
+        const trackArtist = document.querySelector('.track-artist');
+        const albumArt = document.querySelector('.album-art img');
+        
+        // Player state
+        let isPlaying = false;
+        let currentTrackIndex = 0;
+        
+        // Initialize the player
+        function initPlayer() {
+            renderTracksList(musicLibrary);
+            updatePlayerInfo();
+            
+            // Set initial volume
+            audioPlayer.volume = volumeSlider.value;
+            
+            // Event listeners
+            playBtn.addEventListener('click', togglePlay);
+            prevBtn.addEventListener('click', playPreviousTrack);
+            nextBtn.addEventListener('click', playNextTrack);
+            volumeSlider.addEventListener('input', setVolume);
+            audioPlayer.addEventListener('timeupdate', updateProgressBar);
+            audioPlayer.addEventListener('ended', playNextTrack);
+            audioPlayer.addEventListener('loadedmetadata', updateTotalTime);
+            progressBar.parentElement.addEventListener('click', seek);
+            searchInput.addEventListener('input', searchTracks);
+        }
+        
+        // Render tracks list
+        function renderTracksList(tracks) {
+            tracksList.innerHTML = '';
+            
+            tracks.forEach((track, index) => {
+                const trackElement = document.createElement('div');
+                trackElement.className = 'track';
+                if (index === currentTrackIndex && isPlaying) {
+                    trackElement.classList.add('playing');
+                }
+                
+                trackElement.innerHTML = `
+                    <div class="track-number">${index + 1}</div>
+                    <div class="track-details">
+                        <div class="track-name">${track.title}</div>
+                        <div class="track-composer">${track.artist}</div>
+                    </div>
+                    <div class="track-duration">${track.duration}</div>
+                `;
+                
+                trackElement.addEventListener('click', () => {
+                    playTrack(index);
+                });
+                
+                tracksList.appendChild(trackElement);
+            });
+        }
+        
+        // Play a specific track
+        function playTrack(index) {
+            if (index >= 0 && index < musicLibrary.length) {
+                currentTrackIndex = index;
+                const track = musicLibrary[currentTrackIndex];
+                
+                // Update audio source
+                audioPlayer.src = track.audioSrc;
+                
+                // Play the audio
+                audioPlayer.play()
+                    .then(() => {
+                        isPlaying = true;
+                        updatePlayerInfo();
+                        updatePlayPauseButton();
+                        renderTracksList(musicLibrary);
+                    })
+                    .catch(error => {
+                        console.error('Error playing audio:', error);
+                    });
+            }
+        }
+        
+        // Toggle play/pause
+        function togglePlay() {
+            if (audioPlayer.src) {
+                if (isPlaying) {
+                    audioPlayer.pause();
+                } else {
+                    audioPlayer.play();
+                }
+                isPlaying = !isPlaying;
+                updatePlayPauseButton();
+            } else {
+                // If no track is selected, play the first one
+                playTrack(0);
+            }
+        }
+        
+        // Play previous track
+        function playPreviousTrack() {
+            let newIndex = currentTrackIndex - 1;
+            if (newIndex < 0) {
+                newIndex = musicLibrary.length - 1; // loop to last track
+            }
+            playTrack(newIndex);
+        }
+        
+        // Play next track
+        function playNextTrack() {
+            let newIndex = currentTrackIndex + 1;
+            if (newIndex >= musicLibrary.length) {
+                newIndex = 0; // loop to first track
+            }
+            playTrack(newIndex);
+        }
+        
+        // Update play/pause button
+        function updatePlayPauseButton() {
+            playBtn.textContent = isPlaying ? '⏸' : '▶';
+        }
+        
+        // Update player info (title, artist, album art)
+        function updatePlayerInfo() {
+            if (currentTrackIndex >= 0 && currentTrackIndex < musicLibrary.length) {
+                const track = musicLibrary[currentTrackIndex];
+                trackTitle.textContent = track.title;
+                trackArtist.textContent = track.artist;
+                albumArt.src = track.coverArt;
+                albumArt.alt = `Álbum: ${track.title} por ${track.artist}`;
+            }
+        }
+        
+        // Update progress bar
+        function updateProgressBar() {
+            if (audioPlayer.duration) {
+                const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                progressBar.style.width = `${progress}%`;
+                
+                // Update current time display
+                currentTimeElement.textContent = formatTime(audioPlayer.currentTime);
+            }
+        }
+        
+        // Seek in the track
+        function seek(e) {
+            const progressContainer = progressBar.parentElement;
+            const seekPosition = e.offsetX / progressContainer.offsetWidth;
+            audioPlayer.currentTime = seekPosition * audioPlayer.duration;
+        }
+        
+        // Update total time display
+        function updateTotalTime() {
+            totalTimeElement.textContent = formatTime(audioPlayer.duration);
+        }
+        
+        // Format time (seconds to mm:ss)
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+        
+        // Set volume
+        function setVolume() {
+            audioPlayer.volume = volumeSlider.value;
+        }
+        
+        // Search tracks
+        function searchTracks() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const filteredTracks = musicLibrary.filter(track => 
+                track.title.toLowerCase().includes(searchTerm) || 
+                track.artist.toLowerCase().includes(searchTerm)
+            );
+            renderTracksList(filteredTracks);
+        }
+        
+        // Initialize the player when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initPlayer);
+    </script>
+</body>
+</html>
+
